@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
 import { q, supabase } from '../lib/supabase'
 import { useData } from '../lib/hooks'
-import { diaLocal, tieneDoble, ESTADO_STOCK, ESTADO_VENC, finDia, fmtFecha, fmtNum, hoyISO, inicioDia, TIPOS_UBIC } from '../lib/format'
+import { diaLocal, tieneDoble, ESTADO_STOCK, ESTADO_VENC, finDia, fmtFecha, fmtNum, hoyISO, inicioDia } from '../lib/format'
 import type { ReporteDatos } from '../lib/exportar'
 import MenuExportar from '../components/MenuExportar'
 import type { Existencia, Insumo, StockResumen, TipoMovimiento, Ubicacion } from '../lib/types'
+import Selector, { Segmentado } from '../components/Selector'
+import { opcionesUbicaciones } from '../lib/opciones'
 
 type TipoReporte = 'consumo' | 'consumo_ubicacion' | 'vencimientos' | 'reposicion'
 
@@ -203,14 +205,7 @@ export default function Reportes() {
       </div>
 
       <div className="filtros">
-        <select value={ubic} onChange={(e) => setUbic(e.target.value)}>
-          <option value="">Todas las ubicaciones</option>
-          {ubicaciones?.map((u) => (
-            <option key={u.id} value={u.id}>
-              {TIPOS_UBIC[u.tipo]}: {u.nombre}
-            </option>
-          ))}
-        </select>
+        <Selector titulo="Ubicación" value={ubic} onChange={setUbic} opcionVacia="Todas las ubicaciones" opciones={opcionesUbicaciones(ubicaciones ?? [])} />
         {esConsumo && (
           <>
             <label className="en-linea">
@@ -222,13 +217,10 @@ export default function Reportes() {
           </>
         )}
         {tipo === 'vencimientos' && (
-          <select value={dias} onChange={(e) => setDias(Number(e.target.value))}>
-            {[30, 60, 90, 180, 365].map((d) => (
-              <option key={d} value={d}>
-                Vencen en los próximos {d} días
-              </option>
-            ))}
-          </select>
+          <label className="en-linea">
+            Vencen en
+            <Segmentado value={dias} onChange={setDias} opciones={[30, 60, 90, 180, 365].map((d) => ({ value: d, label: `${d} días` }))} />
+          </label>
         )}
         <MenuExportar reporte={() => reporte!} disabled={loading || !reporte?.filas.length} />
       </div>

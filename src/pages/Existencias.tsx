@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { q, supabase } from '../lib/supabase'
 import { useData } from '../lib/hooks'
-import { equivalencia, ESTADO_STOCK, ESTADO_VENC, fmtFecha, fmtNum, TIPOS_UBIC } from '../lib/format'
+import { equivalencia, ESTADO_STOCK, ESTADO_VENC, fmtFecha, fmtNum } from '../lib/format'
 import type { ReporteDatos } from '../lib/exportar'
 import MenuExportar from '../components/MenuExportar'
 import type { EstadoStock, EstadoVencimiento, Existencia, Insumo, StockResumen, Ubicacion } from '../lib/types'
+import Selector from '../components/Selector'
+import { opcionesUbicaciones } from '../lib/opciones'
 
 type Vista = 'resumen' | 'lotes'
 
@@ -104,22 +106,14 @@ export default function Existencias() {
 
       <div className="filtros">
         <input placeholder="🔎 Buscar insumo, código o categoría" value={texto} onChange={(e) => setTexto(e.target.value)} />
-        <select value={ubic} onChange={(e) => setUbic(e.target.value)}>
-          <option value="">Todas las ubicaciones</option>
-          {data?.ubicaciones.map((u) => (
-            <option key={u.id} value={u.id}>
-              {TIPOS_UBIC[u.tipo]}: {u.nombre}
-            </option>
-          ))}
-        </select>
-        <select value={estado} onChange={(e) => setEstado(e.target.value)}>
-          <option value="">Todos los estados</option>
-          {Object.entries(vista === 'resumen' ? ESTADO_STOCK : ESTADO_VENC).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v.label}
-            </option>
-          ))}
-        </select>
+        <Selector titulo="Ubicación" value={ubic} onChange={setUbic} opcionVacia="Todas las ubicaciones" opciones={opcionesUbicaciones(data?.ubicaciones ?? [])} />
+        <Selector
+          titulo="Estado"
+          value={estado}
+          onChange={setEstado}
+          opcionVacia="Todos los estados"
+          opciones={Object.entries(vista === 'resumen' ? ESTADO_STOCK : ESTADO_VENC).map(([k, v]) => ({ value: k, label: v.label }))}
+        />
         <MenuExportar reporte={reporte} disabled={loading} />
       </div>
 

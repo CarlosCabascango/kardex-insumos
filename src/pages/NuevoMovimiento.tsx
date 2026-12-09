@@ -3,8 +3,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { q, supabase } from '../lib/supabase'
 import { toast, useData } from '../lib/hooks'
-import { equivalencia, fmtFecha, fmtNum, tieneDoble, TIPOS_MOV, TIPOS_UBIC } from '../lib/format'
+import { equivalencia, fmtFecha, fmtNum, tieneDoble, TIPOS_MOV } from '../lib/format'
 import CampoCantidad from '../components/CampoCantidad'
+import Selector, { Segmentado, type Opcion } from '../components/Selector'
+import { opcionesInsumos, opcionesUbicaciones } from '../lib/opciones'
 import type { Categoria, Existencia, Insumo, TipoMovimiento, Ubicacion } from '../lib/types'
 
 interface Linea {
@@ -161,14 +163,22 @@ export default function NuevoMovimiento() {
   if (soloLectura) return <div className="alerta-caja error">Su rol es de solo consulta.</div>
 
   const tiposPermitidos = (Object.keys(TIPOS_MOV) as TipoMovimiento[]).filter((t) => !esParamedico || t === 'salida')
-  const opcionesUbic = (excluir?: string) =>
-    (cat?.ubicaciones ?? [])
-      .filter((u) => u.id !== excluir)
-      .map((u) => (
-        <option key={u.id} value={u.id}>
-          {TIPOS_UBIC[u.tipo]}: {u.nombre}
-        </option>
-      ))
+  const opcionesUbic = (excluir?: string) => opcionesUbicaciones(cat?.ubicaciones ?? [], excluir)
+  const opcionesIns = opcionesInsumos(insumosElegibles, cat?.categorias ?? [], (i) =>
+    sale ? `${fmtNum(disponible(i.id))} ${i.unidad}` : undefined,
+  )
+  const opcionesLote = (insumoId: string): Opcion[] =>
+    lotesDe(insumoId).map((e) => {
+      const vencido = e.estado_vencimiento === 'vencido'
+      return {
+        value: e.lote_id,
+        label: e.numero_lote || 'Sin lote',
+        sub: e.fecha_vencimiento ? `Vence ${fmtFecha(e.fecha_vencimiento)}${vencido ? ' · VENCIDO' : ''}` : 'Sin vencimiento',
+        derecha: fmtNum(e.cantidad),
+        disabled: tipo !== 'baja' && vencido,
+        aviso: vencido,
+      }
+    })
 
   return (
     <form className="pagina" onSubmit={enviar}>
@@ -179,17 +189,22 @@ export default function NuevoMovimiento() {
             <button
               type="button"
               key={t}
+              title={TIPOS_MOV[t].ayuda}
+              aria-pressed={tipo === t}
               className={`tipo-mov ${tipo === t ? 'activo' : ''} signo-${TIPOS_MOV[t].signo === '+' ? 'mas' : TIPOS_MOV[t].signo === '-' ? 'menos' : 'trans'}`}
               onClick={() => {
                 setTipo(t)
                 setMotivo('')
               }}
             >
-              <strong>{TIPOS_MOV[t].label}</strong>
-              <span>{TIPOS_MOV[t].ayuda}</span>
+              <span className="tipo-icono" aria-hidden>
+                {TIPOS_MOV[t].icono}
+              </span>
+              {TIPOS_MOV[t].corto}
             </button>
           ))}
         </div>
+        <p className="tipo-ayuda">{TIPOS_MOV[tipo].ayuda}</p>
       </div>
 
       <div className="tarjeta formulario">
@@ -197,19 +212,20 @@ export default function NuevoMovimiento() {
           {sale && (
             <label style={{ flex: 1 }}>
               {tipo === 'transferencia' ? 'Desde (origen)' : 'Ubicación'}
-              <select required value={origen} onChange={(e) => setOrigen(e.target.value)}>
-                <option value="">Seleccione…</option>
-                {opcionesUbic()}
-              </select>
+              <Selector required titulo="Ubicación de origen" value={origen} onChange={setOrigen} opciones={opcionesUbic()} recientes="ubicaciones" />
             </label>
           )}
           {entra && (
             <label style={{ flex: 1 }}>
               {tipo === 'transferencia' ? 'Hacia (destino)' : 'Ubicación que recibe'}
-              <select required value={destino} onChange={(e) => setDestino(e.target.value)}>
-                <option value="">Seleccione…</option>
-                {opcionesUbic(tipo === 'transferencia' ? origen : undefined)}
-              </select>
+              <Selector
+                required
+                titulo="Ubicación de destino"
+                value={destino}
+                onChange={setDestino}
+                opciones={opcionesUbic(tipo === 'transferencia' ? origen : undefined)}
+                recientes="ubicaciones"
+              />
             </label>
           )}
         </div>
@@ -246,36 +262,16 @@ export default function NuevoMovimiento() {
                 <span className="linea-num">{idx + 1}</span>
                 <label className="linea-insumo">
                   Insumo
-                  <select
+                  <Selector
                     required={idx === 0}
+                    titulo="Insumo"
+                    placeholder="Buscar insumo…"
+                    buscar
+                    recientes="insumos"
                     value={l.insumo_id}
-                    onChange={(e) => actualizar(l.key, { insumo_id: e.target.value, lote_id: '', numero_lote: '', fecha_vencimiento: '', en_compra: null })}
-                  >
-                    <option value="">Seleccione…</option>
-                    {(cat?.categorias ?? []).map((c) => {
-                      const items = insumosElegibles.filter((i) => i.categoria_id === c.id)
-                      return items.length ? (
-                        <optgroup key={c.id} label={c.nombre}>
-                          {items.map((i) => (
-                            <option key={i.id} value={i.id}>
-                              {i.codigo} — {i.nombre}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ) : null
-                    })}
-                    {insumosElegibles.some((i) => !i.categoria_id) && (
-                      <optgroup label="Sin categoría">
-                        {insumosElegibles
-                          .filter((i) => !i.categoria_id)
-                          .map((i) => (
-                            <option key={i.id} value={i.id}>
-                              {i.codigo} — {i.nombre}
-                            </option>
-                          ))}
-                      </optgroup>
-                    )}
-                  </select>
+                    opciones={opcionesIns}
+                    onChange={(v) => actualizar(l.key, { insumo_id: v, lote_id: '', numero_lote: '', fecha_vencimiento: '', en_compra: null })}
+                  />
                   {sale && ins && (
                     <span className="celda-sec">
                       Disponible: {fmtNum(disponible(ins.id))} {ins.unidad}
@@ -287,15 +283,13 @@ export default function NuevoMovimiento() {
                 {sale && ins && (
                   <label className="linea-lote">
                     Lote
-                    <select value={l.lote_id} onChange={(e) => actualizar(l.key, { lote_id: e.target.value })}>
-                      <option value="">Automático (vence primero)</option>
-                      {lotes.map((e) => (
-                        <option key={e.lote_id} value={e.lote_id} disabled={tipo !== 'baja' && e.estado_vencimiento === 'vencido'}>
-                          {e.numero_lote} · vence {fmtFecha(e.fecha_vencimiento)} · {fmtNum(e.cantidad)}
-                          {e.estado_vencimiento === 'vencido' ? ' (VENCIDO)' : ''}
-                        </option>
-                      ))}
-                    </select>
+                    <Selector
+                      titulo="Lote"
+                      value={l.lote_id}
+                      onChange={(v) => actualizar(l.key, { lote_id: v })}
+                      opcionVacia="Automático (vence primero)"
+                      opciones={opcionesLote(l.insumo_id)}
+                    />
                   </label>
                 )}
 
@@ -337,16 +331,15 @@ export default function NuevoMovimiento() {
                           maximo={maxActual}
                         />
                         {doble && (
-                          <select
-                            aria-label="Unidad"
+                          <Segmentado
+                            className="seg-unidad"
                             value={compra ? 'compra' : 'consumo'}
-                            onChange={(e) => actualizar(l.key, { en_compra: e.target.value === 'compra' })}
-                          >
-                            <option value="consumo">{ins.unidad}</option>
-                            <option value="compra">
-                              {ins.unidad_compra} ×{fmtNum(factor)}
-                            </option>
-                          </select>
+                            onChange={(v) => actualizar(l.key, { en_compra: v === 'compra' })}
+                            opciones={[
+                              { value: 'consumo', label: ins.unidad },
+                              { value: 'compra', label: `${ins.unidad_compra} ×${fmtNum(factor)}` },
+                            ]}
+                          />
                         )}
                       </div>
                       {doble && n > 0 && (
@@ -388,7 +381,7 @@ export default function NuevoMovimiento() {
             Cancelar
           </button>
           <button className="btn btn-pri" disabled={enviando}>
-            {enviando ? 'Registrando…' : `Registrar ${TIPOS_MOV[tipo].label.toLowerCase()}`}
+            {enviando ? 'Registrando…' : `Registrar ${TIPOS_MOV[tipo].corto.toLowerCase()}`}
           </button>
         </div>
       </div>

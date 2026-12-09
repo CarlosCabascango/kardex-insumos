@@ -8,6 +8,7 @@ import MenuExportar from '../components/MenuExportar'
 import Modal from '../components/Modal'
 import CampoCantidad from '../components/CampoCantidad'
 import type { Categoria, Insumo, StockParametro, Ubicacion } from '../lib/types'
+import Selector from '../components/Selector'
 
 const UNIDADES = ['unidad', 'caja', 'sobre', 'frasco', 'funda', 'ampolla', 'tableta', 'par', 'set', 'rollo', 'ml', 'litro']
 
@@ -84,14 +85,13 @@ export default function Insumos() {
     <div className="pagina">
       <div className="filtros">
         <input placeholder="🔎 Buscar por nombre o código" value={texto} onChange={(e) => setTexto(e.target.value)} />
-        <select value={cat} onChange={(e) => setCat(e.target.value)}>
-          <option value="">Todas las categorías</option>
-          {data?.categorias.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nombre}
-            </option>
-          ))}
-        </select>
+        <Selector
+          titulo="Categoría"
+          value={cat}
+          onChange={setCat}
+          opcionVacia="Todas las categorías"
+          opciones={(data?.categorias ?? []).map((c) => ({ value: c.id, label: c.nombre }))}
+        />
         <label className="check">
           <input type="checkbox" checked={verInactivos} onChange={(e) => setVerInactivos(e.target.checked)} /> Ver inactivos
         </label>
@@ -215,14 +215,13 @@ export default function Insumos() {
             <div className="fila">
               <label style={{ flex: 1 }}>
                 Categoría
-                <select value={editando.categoria_id ?? ''} onChange={(e) => setEditando({ ...editando, categoria_id: e.target.value })}>
-                  <option value="">Sin categoría</option>
-                  {data?.categorias.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.nombre}
-                    </option>
-                  ))}
-                </select>
+                <Selector
+                  titulo="Categoría"
+                  value={editando.categoria_id ?? ''}
+                  onChange={(v) => setEditando({ ...editando, categoria_id: v })}
+                  opcionVacia="Sin categoría"
+                  opciones={(data?.categorias ?? []).map((c) => ({ value: c.id, label: c.nombre }))}
+                />
               </label>
               <label style={{ flex: 1 }}>
                 Unidad de consumo

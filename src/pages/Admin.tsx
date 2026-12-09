@@ -4,6 +4,7 @@ import { q, supabase } from '../lib/supabase'
 import { toast, useData } from '../lib/hooks'
 import { fmtFechaHora, ROLES } from '../lib/format'
 import type { Categoria, Perfil, Rol } from '../lib/types'
+import Selector from '../components/Selector'
 
 export default function Admin() {
   return (
@@ -152,13 +153,13 @@ function Usuarios() {
                     </div>
                   </td>
                   <td>
-                    <select disabled={yo} value={u.rol ?? 'paramedico'} onChange={(e) => actualizar(u, e.target.value as Rol, u.activo)}>
-                      {Object.entries(ROLES).map(([k, v]) => (
-                        <option key={k} value={k} title={v.ayuda}>
-                          {v.label}
-                        </option>
-                      ))}
-                    </select>
+                    <Selector
+                      titulo="Rol"
+                      disabled={yo}
+                      value={u.rol ?? 'paramedico'}
+                      onChange={(v) => actualizar(u, v as Rol, u.activo)}
+                      opciones={Object.entries(ROLES).map(([k, v]) => ({ value: k, label: v.label, sub: v.ayuda }))}
+                    />
                   </td>
                   <td>
                     <span className={`badge ${u.activo ? 'b-ok' : 'b-alta'}`}>{u.activo ? 'Activo' : 'Pendiente / inactivo'}</span>

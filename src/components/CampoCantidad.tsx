@@ -50,7 +50,7 @@ export default function CampoCantidad({ value, onChange, titulo, unidad, maximo,
         readOnly
         inputMode="none"
         className={`${className ?? ''} campo-teclado`}
-        placeholder={placeholder ?? 'Tocar para ingresar'}
+        placeholder={placeholder ?? 'Tocar…'}
         value={value}
         onClick={() => setAbierto(true)}
         onFocus={(e) => {

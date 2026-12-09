@@ -238,7 +238,7 @@ div.kpi { cursor: default; }
 /* ---------- Teclado numérico táctil ---------- */
 .campo-teclado { cursor: pointer; caret-color: transparent; background: #fff; font-weight: 700; }
 .teclado-fondo { position: fixed; inset: 0; background: rgb(15 23 42 / 0.45); z-index: 150; display: flex; align-items: flex-end; justify-content: center; animation: aparece 0.15s ease-out; }
-.teclado { width: 100%; max-width: 480px; background: #fff; border-radius: 18px 18px 0 0; padding: 0.9rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgb(0 0 0 / 0.25); animation: sube 0.18s ease-out; }
+.teclado { width: 100%; max-width: min(480px, 100vw); background: #fff; border-radius: 18px 18px 0 0; padding: 0.9rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgb(0 0 0 / 0.25); animation: sube 0.18s ease-out; }
 .teclado-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; margin-bottom: 0.4rem; }
 .teclado-titulo { font-weight: 700; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .teclado-disp { font-size: 0.8rem; color: var(--suave); white-space: nowrap; }
@@ -266,17 +266,34 @@ div.kpi { cursor: default; }
 .ubic-info { flex: 1; min-width: 0; }
 
 /* ---------- Movimientos ---------- */
-.tipos-mov { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.6rem; }
-.tipo-mov { display: flex; flex-direction: column; gap: 0.2rem; text-align: left; padding: 0.75rem 0.85rem; border: 2px solid var(--borde); border-radius: var(--radio); background: #fff; cursor: pointer; font: inherit; }
-.tipo-mov span { font-size: 0.78rem; color: var(--suave); }
+.tipos-mov { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.tipo-mov { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.8rem 0.45rem 0.45rem; border: 1.5px solid var(--borde); border-radius: 999px; background: #fff; cursor: pointer; font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--texto); white-space: nowrap; }
+.tipo-mov:hover { background: var(--fondo); }
+.tipo-icono { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: var(--fondo); font-weight: 800; font-size: 0.95rem; line-height: 1; flex-shrink: 0; }
+.tipo-mov.signo-mas .tipo-icono { color: var(--verde); }
+.tipo-mov.signo-menos .tipo-icono { color: var(--rojo); }
+.tipo-mov.signo-trans .tipo-icono { color: var(--azul); }
 .tipo-mov.activo.signo-mas { border-color: var(--verde); background: #f0fdf4; }
 .tipo-mov.activo.signo-menos { border-color: var(--rojo); background: #fef2f2; }
 .tipo-mov.activo.signo-trans { border-color: var(--azul); background: #eff6ff; }
+.tipo-mov.activo .tipo-icono { color: #fff; }
+.tipo-mov.activo.signo-mas .tipo-icono { background: var(--verde); }
+.tipo-mov.activo.signo-menos .tipo-icono { background: var(--rojo); }
+.tipo-mov.activo.signo-trans .tipo-icono { background: var(--azul); }
+.tipo-ayuda { margin: 0.5rem 0 0; font-size: 0.82rem; color: var(--suave); }
+@media (max-width: 640px) {
+  .tipos-mov { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+  .tipo-mov { flex-direction: column; gap: 0.15rem; padding: 0.4rem 0.2rem; border-radius: 10px; font-size: 0.78rem; justify-content: center; min-width: 0; }
+  .tipo-icono { width: 1.45rem; height: 1.45rem; font-size: 0.85rem; }
+}
+.linea-mov > * { min-width: 0; }
 .linea-mov { display: flex; gap: 0.6rem; align-items: flex-start; flex-wrap: wrap; padding: 0.75rem 0; border-bottom: 1px dashed var(--borde); }
 .linea-num { width: 1.6rem; height: 1.6rem; display: grid; place-items: center; background: var(--fondo); border-radius: 999px; font-size: 0.8rem; font-weight: 700; margin-top: 1.4rem; }
 .linea-insumo { flex: 3 1 260px; }
 .linea-lote { flex: 2 1 170px; }
 .linea-cant { flex: 1 1 110px; }
+.linea-cant:has(.seg-unidad) { flex-basis: 250px; }
+.cant-unidad { flex-wrap: wrap; }
 .linea-mov .btn-icono { margin-top: 1.4rem; }
 .linea-mov + .btn { margin-top: 0.75rem; }
 
@@ -332,3 +349,51 @@ div.kpi { cursor: default; }
   .filtros > .btn { flex: 1 1 auto; }
   .toasts { left: 1rem; right: 1rem; }
 }
+
+/* ---------- Evitar desbordes horizontales ---------- */
+.fila > label, .formulario label { min-width: 0; }
+.principal, .contenido, .pagina, .tarjeta { min-width: 0; }
+
+/* ---------- Selector con búsqueda ---------- */
+.sel { position: relative; min-width: 0; display: flex; flex-direction: column; }
+.filtros > .sel { min-width: 190px; max-width: 100%; }
+.filtros > .sel.sel-ancho { flex: 1 1 280px; }
+.sel-boton { display: flex; align-items: center; gap: 0.4rem; width: 100%; min-width: 0; font: inherit; font-weight: 400; text-align: left; padding: 0.55rem 0.7rem; border: 1px solid var(--borde); border-radius: 8px; background: #fff; color: var(--texto); cursor: pointer; }
+.sel-boton:focus-visible, .sel-boton[aria-expanded="true"] { outline: 2px solid var(--rojo); outline-offset: -1px; border-color: transparent; }
+.sel-boton:disabled { background: var(--fondo); cursor: not-allowed; color: var(--suave); }
+.sel-boton.vacio .sel-valor { color: var(--suave); }
+.sel-valor { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sel-valor code, .sel-label code { font-size: 0.78em; color: var(--suave); margin-right: 0.15rem; }
+.sel-flecha { color: var(--suave); font-size: 0.8rem; flex-shrink: 0; }
+.sel-req { position: absolute; left: 50%; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; padding: 0; border: 0; }
+.sel-panel { position: fixed; z-index: 300; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--borde); border-radius: 10px; box-shadow: 0 12px 32px rgb(15 23 42 / 0.18); overflow: hidden; font-size: 0.9rem; font-weight: 400; color: var(--texto); }
+.sel-buscar { padding: 0.5rem; border-bottom: 1px solid var(--borde); }
+.sel-buscar input { width: 100%; }
+.sel-lista { overflow-y: auto; overscroll-behavior: contain; padding: 0.25rem 0; outline: none; flex: 1; }
+.sel-grupo { position: sticky; top: 0; background: #f8fafc; padding: 0.35rem 0.8rem; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--suave); }
+.sel-op { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.8rem; cursor: pointer; }
+.sel-op.activa { background: #f1f5f9; }
+.sel-op.elegida { font-weight: 600; box-shadow: inset 3px 0 0 var(--rojo); }
+.sel-op.vacia { color: var(--suave); font-style: italic; }
+.sel-op.deshab { opacity: 0.45; cursor: not-allowed; }
+.sel-op.aviso small { color: var(--rojo); font-weight: 600; }
+.sel-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sel-txt small { color: var(--suave); font-size: 0.78rem; }
+.sel-der { font-size: 0.8rem; color: var(--suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sel-nada { padding: 0.7rem 0.8rem; color: var(--suave); font-size: 0.82rem; }
+/* Celular: pantalla completa */
+.sel-fondo { position: fixed; inset: 0; z-index: 300; background: rgb(15 23 42 / 0.45); animation: aparece 0.12s ease-out; }
+.sel-panel.sel-movil { inset: 0; top: env(safe-area-inset-top); border-radius: 0; border: none; font-size: 1rem; }
+.sel-cab { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.6rem 0.4rem 1rem; }
+.sel-movil .sel-buscar { padding: 0.4rem 0.75rem 0.6rem; }
+.sel-movil .sel-buscar input { font-size: 16px; padding: 0.7rem 0.8rem; }
+.sel-movil .sel-op { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; }
+.sel-movil .sel-grupo { padding: 0.45rem 1rem; }
+
+/* ---------- Botones segmentados (listas cortas) ---------- */
+.segmentado { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+.segmentado button { font: inherit; font-size: 0.85rem; font-weight: 600; padding: 0.45rem 0.75rem; border: 1px solid var(--borde); border-radius: 8px; background: #fff; color: var(--texto); cursor: pointer; white-space: nowrap; }
+.segmentado button:hover { background: var(--fondo); }
+.segmentado button.activo { background: var(--texto); border-color: var(--texto); color: #fff; }
+.seg-unidad { flex-wrap: nowrap; }
+.seg-unidad button { padding: 0.45rem 0.55rem; }

@@ -5,6 +5,7 @@ import { toast, useData } from '../lib/hooks'
 import { TIPOS_UBIC } from '../lib/format'
 import Modal from '../components/Modal'
 import type { TipoUbicacion, Ubicacion } from '../lib/types'
+import { Segmentado } from '../components/Selector'
 
 const ICONO: Record<TipoUbicacion, string> = { bodega: '🏬', ambulancia: '🚑', botiquin: '🧰' }
 
@@ -83,13 +84,11 @@ export default function Ubicaciones() {
             </label>
             <label>
               Tipo
-              <select value={editando.tipo} onChange={(e) => setEditando({ ...editando, tipo: e.target.value as TipoUbicacion })}>
-                {Object.entries(TIPOS_UBIC).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
+              <Segmentado<TipoUbicacion>
+                value={editando.tipo ?? 'bodega'}
+                onChange={(v) => setEditando({ ...editando, tipo: v })}
+                opciones={Object.entries(TIPOS_UBIC).map(([k, v]) => ({ value: k as TipoUbicacion, label: v }))}
+              />
             </label>
             <label>
               Descripción (placa, estación, responsable…)

@@ -46,13 +46,13 @@ export const diaLocal = (ts: string) => {
 export const inicioDia = (f: string) => new Date(f + 'T00:00:00').toISOString()
 export const finDia = (f: string) => new Date(f + 'T23:59:59.999').toISOString()
 
-export const TIPOS_MOV: Record<TipoMovimiento, { label: string; signo: '+' | '-' | '±'; ayuda: string }> = {
-  entrada: { label: 'Entrada', signo: '+', ayuda: 'Compra, donación o recepción de insumos' },
-  salida: { label: 'Salida / consumo', signo: '-', ayuda: 'Uso en atención o emergencia' },
-  transferencia: { label: 'Transferencia', signo: '±', ayuda: 'Mover insumos entre bodegas y ambulancias' },
-  ajuste_positivo: { label: 'Ajuste (+)', signo: '+', ayuda: 'Corrección por conteo físico (sobrante)' },
-  ajuste_negativo: { label: 'Ajuste (−)', signo: '-', ayuda: 'Corrección por conteo físico (faltante)' },
-  baja: { label: 'Baja', signo: '-', ayuda: 'Insumo vencido, dañado o contaminado' },
+export const TIPOS_MOV: Record<TipoMovimiento, { label: string; corto: string; icono: string; signo: '+' | '-' | '±'; ayuda: string }> = {
+  entrada: { label: 'Entrada', corto: 'Entrada', icono: '↓', signo: '+', ayuda: 'Compra, donación o recepción de insumos' },
+  transferencia: { label: 'Transferencia', corto: 'Transferencia', icono: '⇄', signo: '±', ayuda: 'Mover insumos entre bodegas y ambulancias' },
+  salida: { label: 'Salida / consumo', corto: 'Consumo', icono: '↑', signo: '-', ayuda: 'Uso en atención o emergencia' },
+  ajuste_positivo: { label: 'Ajuste (+)', corto: 'Ajuste +', icono: '+', signo: '+', ayuda: 'Corrección por conteo físico (sobrante)' },
+  ajuste_negativo: { label: 'Ajuste (−)', corto: 'Ajuste −', icono: '−', signo: '-', ayuda: 'Corrección por conteo físico (faltante)' },
+  baja: { label: 'Baja', corto: 'Baja', icono: '✕', signo: '-', ayuda: 'Insumo vencido, dañado o contaminado' },
 }
 
 export const TIPOS_UBIC: Record<TipoUbicacion, string> = {

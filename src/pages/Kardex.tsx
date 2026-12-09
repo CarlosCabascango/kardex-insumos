@@ -2,10 +2,12 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { q, supabase } from '../lib/supabase'
 import { useData } from '../lib/hooks'
-import { diaLocal, fmtFecha, fmtFechaHora, fmtNum, TIPOS_MOV, TIPOS_UBIC } from '../lib/format'
-import type { Insumo, KardexFila, Ubicacion } from '../lib/types'
+import { diaLocal, fmtFecha, fmtFechaHora, fmtNum, TIPOS_MOV } from '../lib/format'
+import type { Categoria, Insumo, KardexFila, Ubicacion } from '../lib/types'
 import type { ReporteDatos } from '../lib/exportar'
 import MenuExportar from '../components/MenuExportar'
+import Selector from '../components/Selector'
+import { opcionesInsumos, opcionesUbicaciones } from '../lib/opciones'
 
 const esTransf = (f: KardexFila) => f.tipo === 'transferencia'
 const envia = (f: KardexFila) => Number(f.salida) > 0
@@ -33,11 +35,12 @@ export default function Kardex() {
   }
 
   const { data: cat } = useData(async () => {
-    const [insumos, ubicaciones] = await Promise.all([
+    const [insumos, ubicaciones, categorias] = await Promise.all([
       q<Insumo[]>(supabase.from('insumos').select('*').order('nombre')),
       q<Ubicacion[]>(supabase.from('ubicaciones').select('*').order('nombre')),
+      q<Categoria[]>(supabase.from('categorias').select('*').order('nombre')),
     ])
-    return { insumos, ubicaciones }
+    return { insumos, ubicaciones, categorias }
   })
 
   // Se trae el historial completo del insumo (el saldo se calcula en la base) y se filtra por fecha en pantalla.
@@ -141,22 +144,23 @@ export default function Kardex() {
   return (
     <div className="pagina">
       <div className="filtros">
-        <select value={insumoId} onChange={(e) => cambiar('insumo', e.target.value)} style={{ minWidth: 260 }}>
-          <option value="">Seleccione un insumo…</option>
-          {cat?.insumos.map((i) => (
-            <option key={i.id} value={i.id}>
-              {i.codigo} — {i.nombre}
-            </option>
-          ))}
-        </select>
-        <select value={ubicacionId} onChange={(e) => cambiar('ubicacion', e.target.value)}>
-          <option value="">Todas las ubicaciones (consolidado)</option>
-          {cat?.ubicaciones.map((u) => (
-            <option key={u.id} value={u.id}>
-              {TIPOS_UBIC[u.tipo]}: {u.nombre}
-            </option>
-          ))}
-        </select>
+        <Selector
+          className="sel-ancho"
+          titulo="Insumo"
+          placeholder="Buscar insumo…"
+          buscar
+          recientes="insumos"
+          value={insumoId}
+          onChange={(v) => cambiar('insumo', v)}
+          opciones={opcionesInsumos(cat?.insumos ?? [], cat?.categorias ?? [])}
+        />
+        <Selector
+          titulo="Ubicación"
+          value={ubicacionId}
+          onChange={(v) => cambiar('ubicacion', v)}
+          opcionVacia="Todas las ubicaciones (consolidado)"
+          opciones={opcionesUbicaciones(cat?.ubicaciones ?? [])}
+        />
         <label className="en-linea">
           Desde <input type="date" value={desde} onChange={(e) => cambiar('desde', e.target.value)} />
         </label>

@@ -7,6 +7,7 @@ import { finDia, fmtFecha, fmtFechaHora, fmtNum, hoyISO, inicioDia, diaLocal, TI
 import type { Movimiento, TipoMovimiento, Ubicacion } from '../lib/types'
 import type { ReporteDatos } from '../lib/exportar'
 import MenuExportar from '../components/MenuExportar'
+import Selector from '../components/Selector'
 
 interface MovDetallado extends Movimiento {
   perfiles: { nombre: string | null } | null
@@ -77,14 +78,13 @@ export default function Movimientos() {
   return (
     <div className="pagina">
       <div className="filtros">
-        <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
-          <option value="">Todos los tipos</option>
-          {Object.entries(TIPOS_MOV).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v.label}
-            </option>
-          ))}
-        </select>
+        <Selector
+          titulo="Tipo de movimiento"
+          value={tipo}
+          onChange={setTipo}
+          opcionVacia="Todos los tipos"
+          opciones={Object.entries(TIPOS_MOV).map(([k, v]) => ({ value: k, label: v.label }))}
+        />
         <label className="en-linea">
           Desde <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
         </label>
