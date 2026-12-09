@@ -537,53 +537,33 @@ function MinimosModal({ insumo, onClose }: { insumo: Insumo; onClose: () => void
       <p className="texto-suave">
         Defina cuánto debe haber en cada ubicación. Si el stock baja del mínimo se genera una alerta. Deje vacío donde no aplique.
       </p>
-      <div className="tabla-envoltura">
-        <table className="tabla">
-          <thead>
-            <tr>
-              <th>Ubicación</th>
-              <th className="num">Mínimo ({insumo.unidad})</th>
-              <th className="num">Máximo</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data?.map((u) => (
-              <tr key={u.id}>
-                <td>
-                  {u.nombre} <span className="celda-sec">{TIPOS_UBIC[u.tipo]}</span>
-                </td>
-                <td className="num">
-                  <CampoCantidad
-                    className="input-num"
-                    permitirCero
-                    placeholder="—"
-                    titulo={`Mínimo en ${u.nombre}`}
-                    unidad={insumo.unidad}
-                    value={valores[u.id]?.minimo ?? ''}
-                    onChange={(v) => setValores({ ...valores, [u.id]: { ...valores[u.id], minimo: v } })}
-                  />
-                  {equivalencia(Number(valores[u.id]?.minimo || 0), insumo) && (
-                    <div className="celda-sec">= {equivalencia(Number(valores[u.id]?.minimo), insumo)}</div>
-                  )}
-                </td>
-                <td className="num">
-                  <CampoCantidad
-                    className="input-num"
-                    permitirCero
-                    placeholder="—"
-                    titulo={`Máximo en ${u.nombre}`}
-                    unidad={insumo.unidad}
-                    value={valores[u.id]?.maximo ?? ''}
-                    onChange={(v) => setValores({ ...valores, [u.id]: { ...valores[u.id], maximo: v } })}
-                  />
-                  {equivalencia(Number(valores[u.id]?.maximo || 0), insumo) && (
-                    <div className="celda-sec">= {equivalencia(Number(valores[u.id]?.maximo), insumo)}</div>
-                  )}
-                </td>
-              </tr>
+      <div className="minimos-lista">
+        {data?.map((u) => (
+          <div key={u.id} className="minimo-fila">
+            <div className="minimo-ubic">
+              <strong>{u.nombre}</strong> <span className="celda-sec">{TIPOS_UBIC[u.tipo]}</span>
+            </div>
+            {(['minimo', 'maximo'] as const).map((campo) => (
+              <label key={campo} className="minimo-campo">
+                <span>
+                  {campo === 'minimo' ? 'Mínimo' : 'Máximo'} <span className="celda-sec">({insumo.unidad})</span>
+                </span>
+                <CampoCantidad
+                  permitirCero
+                  placeholder="—"
+                  titulo={`${campo === 'minimo' ? 'Mínimo' : 'Máximo'} en ${u.nombre}`}
+                  unidad={insumo.unidad}
+                  value={valores[u.id]?.[campo] ?? ''}
+                  onChange={(v) => setValores({ ...valores, [u.id]: { ...valores[u.id], [campo]: v } })}
+                />
+                {equivalencia(Number(valores[u.id]?.[campo] || 0), insumo) && (
+                  <span className="celda-sec">= {equivalencia(Number(valores[u.id]?.[campo]), insumo)}</span>
+                )}
+              </label>
             ))}
-          </tbody>
-        </table>
+          </div>
+        ))}
+        {data?.length === 0 && <p className="vacio">No hay ubicaciones activas.</p>}
       </div>
       <div className="fila-botones fin">
         <button className="btn btn-sec" onClick={onClose}>

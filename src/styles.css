@@ -442,3 +442,17 @@ div.kpi { cursor: default; }
   .filtros > label.check, .filtros > .menu-exportar, .filtros > .btn { flex: 0 1 auto; }
   .filtros > label.check { margin-right: auto; }
 }
+
+/* ---------- Mínimos / máximos ---------- */
+.minimos-lista { display: flex; flex-direction: column; border: 1px solid var(--borde); border-radius: var(--radio); }
+.minimo-fila { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0.6rem; align-items: start; padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--borde); }
+.minimo-fila:last-child { border-bottom: none; }
+.minimo-ubic { display: flex; flex-direction: column; gap: 0.1rem; padding-top: 1.6rem; min-width: 0; overflow-wrap: anywhere; }
+.minimo-campo { min-width: 0; font-weight: 500; }
+.minimo-campo input { width: 100%; text-align: right; }
+@media (max-width: 640px) {
+  .minimo-fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .minimo-ubic { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; padding-top: 0; }
+}
+.modal-cuerpo { overflow-x: hidden; }
+.modal-cab h2 { min-width: 0; overflow-wrap: anywhere; }
