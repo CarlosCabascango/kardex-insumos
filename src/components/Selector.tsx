@@ -34,6 +34,8 @@ interface Props {
   className?: string
   /** Fuerza mostrar u ocultar la caja de búsqueda (por defecto: si hay más de 7 opciones) */
   buscar?: boolean
+  /** Permite usar un texto escrito que no está en la lista (p. ej. una unidad nueva) */
+  crear?: boolean
 }
 
 const LIMITE = 60
@@ -77,6 +79,7 @@ export default function Selector({
   recientes,
   className,
   buscar,
+  crear,
 }: Props) {
   const [abierto, setAbierto] = useState(false)
   const [texto, setTexto] = useState('')
@@ -88,7 +91,7 @@ export default function Selector({
   const lista = useRef<HTMLDivElement>(null)
   const entrada = useRef<HTMLInputElement>(null)
 
-  const elegida = opciones.find((o) => o.value === value)
+  const elegida = opciones.find((o) => o.value === value) ?? (crear && value ? { value, label: value } : undefined)
   const conBusqueda = buscar ?? opciones.length > 7
 
   // Índice de búsqueda
@@ -102,6 +105,9 @@ export default function Selector({
     const res: Item[] = []
     let encontrados = opciones.filter((_, i) => palabras.every((p) => indice[i].includes(p)))
     const total = encontrados.length
+    const escrito = texto.trim()
+    if (crear && escrito && !opciones.some((o) => normalizar(o.label) === normalizar(escrito)))
+      res.push({ tipo: 'op', op: { value: escrito, label: `Usar «${escrito}»` } })
     if (!palabras.length && opcionVacia) res.push({ tipo: 'op', op: { value: '', label: opcionVacia }, vacia: true })
     // Sin búsqueda: primero los recientes
     if (!palabras.length && recientes) {
@@ -131,7 +137,7 @@ export default function Selector({
       res.push({ tipo: 'op', op })
     }
     return { items: res, total }
-  }, [abierto, texto, opciones, indice, opcionVacia, recientes])
+  }, [abierto, texto, opciones, indice, opcionVacia, recientes, crear])
 
   const elegibles = items.flatMap((it, i) => (it.tipo === 'op' && !it.op.disabled ? [i] : []))
 
@@ -292,7 +298,9 @@ export default function Selector({
             </div>
           ),
         )}
-        {!items.some((it) => it.tipo === 'op') && <div className="sel-nada">Sin resultados para “{texto}”</div>}
+        {!items.some((it) => it.tipo === 'op') && (
+          <div className="sel-nada">{texto ? `Sin resultados para “${texto}”` : 'No hay opciones'}</div>
+        )}
         {total > LIMITE && <div className="sel-nada">Mostrando {LIMITE} de {total}. Escriba más para afinar la búsqueda.</div>}
       </div>
     </div>

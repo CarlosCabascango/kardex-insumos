@@ -51,6 +51,7 @@ export default function NuevoMovimiento() {
   const [origen, setOrigen] = useState(params.get('origen') ?? '')
   const [destino, setDestino] = useState(params.get('destino') ?? '')
   const [motivo, setMotivo] = useState('')
+  const [motivoOtro, setMotivoOtro] = useState(false)
   const [documento, setDocumento] = useState('')
   const [observacion, setObservacion] = useState('')
   const [lineas, setLineas] = useState<Linea[]>([nuevaLinea(params.get('insumo') ?? '', params.get('lote') ?? '')])
@@ -195,6 +196,7 @@ export default function NuevoMovimiento() {
               onClick={() => {
                 setTipo(t)
                 setMotivo('')
+                setMotivoOtro(false)
               }}
             >
               <span className="tipo-icono" aria-hidden>
@@ -230,16 +232,27 @@ export default function NuevoMovimiento() {
           )}
         </div>
         <div className="fila">
-          <label style={{ flex: 2 }}>
-            Motivo
-            <input list="motivos" value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Seleccione o escriba" />
-            <datalist id="motivos">
-              {MOTIVOS[tipo].map((m) => (
-                <option key={m} value={m} />
-              ))}
-            </datalist>
-          </label>
-          <label style={{ flex: 1 }}>
+          <div className="campo" style={{ flex: '2 1 300px' }}>
+            <span className="campo-titulo">Motivo</span>
+            <Segmentado
+              className="seg-motivo"
+              value={motivoOtro ? '__otro' : motivo}
+              onChange={(v) => {
+                if (v === '__otro') {
+                  setMotivoOtro(true)
+                  setMotivo('')
+                } else {
+                  setMotivoOtro(false)
+                  setMotivo(v === motivo ? '' : v)
+                }
+              }}
+              opciones={[...MOTIVOS[tipo].map((m) => ({ value: m, label: m })), { value: '__otro', label: 'Otro…' }]}
+            />
+            {motivoOtro && (
+              <input autoFocus aria-label="Motivo" placeholder="Escriba el motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+            )}
+          </div>
+          <label style={{ flex: '1 1 200px' }}>
             {tipo === 'salida' ? 'N.º de parte / atención' : 'Documento (factura, acta…)'}
             <input value={documento} onChange={(e) => setDocumento(e.target.value)} />
           </label>
