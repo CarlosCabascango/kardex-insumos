@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { q, supabase } from '../lib/supabase'
 import { toast, useData } from '../lib/hooks'
 import type { Alerta, Severidad } from '../lib/types'
+import { AvisoPush } from '../components/Push'
 
 const GRUPOS: { tipo: Alerta['tipo']; titulo: string; icono: string; clase: string }[] = [
   { tipo: 'sin_stock', titulo: 'Sin stock', icono: '⛔', clase: 'kpi-critica' },
@@ -65,6 +66,8 @@ export default function Panel() {
           </button>
         </div>
       </div>
+
+      {puedeEditar && <AvisoPush />}
 
       {error && <div className="alerta-caja error">{error}</div>}
 

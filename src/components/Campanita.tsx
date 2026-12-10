@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../auth/AuthContext'
 import { fmtFechaHora } from '../lib/format'
 import type { Notificacion } from '../lib/types'
+import { PushCaja, useSincronizarPush } from './Push'
 
 /** Campana de notificaciones en tiempo real (alertas abiertas de la institución). */
 export default function Campanita() {
@@ -30,10 +31,7 @@ export default function Campanita() {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'notificaciones', filter: `institucion_id=eq.${institucion.id}` },
-        (p) => {
-          cargar()
-          if (p.eventType === 'INSERT') avisarNavegador(p.new as Notificacion)
-        },
+        () => cargar(),
       )
       .subscribe()
     return () => {
@@ -59,11 +57,10 @@ export default function Campanita() {
     setLeidas(new Set(notifs.map((n) => n.id)))
   }
 
+  useSincronizarPush(perfil?.id)
+
   function alternar() {
     setAbierta(!abierta)
-    if (!abierta && 'Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission()
-    }
   }
 
   return (
@@ -82,6 +79,7 @@ export default function Campanita() {
               </button>
             )}
           </div>
+          <PushCaja />
           <div className="campana-lista">
             {notifs.length === 0 && <p className="vacio">Sin alertas. Todo en orden ✅</p>}
             {notifs.map((n) => (
@@ -101,12 +99,3 @@ export default function Campanita() {
   )
 }
 
-function avisarNavegador(n: Notificacion) {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return
-  if (n.severidad !== 'critica' && n.severidad !== 'alta') return
-  try {
-    new Notification('Kardex: ' + n.titulo, { body: n.mensaje ?? '', icon: '/icon-192.png' })
-  } catch {
-    /* algunos móviles solo permiten notificaciones vía service worker */
-  }
-}

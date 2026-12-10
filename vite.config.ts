@@ -25,6 +25,9 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
+        // Notificaciones push (public/push-sw.js)
+        importScripts: ['/push-sw.js'],
         // Los datos siempre vienen de Supabase en línea; solo se cachea la app.
         runtimeCaching: [],
       },
