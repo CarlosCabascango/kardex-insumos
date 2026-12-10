@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { fmtNum } from '../lib/format'
 
 /** true en celulares y tablets (pantalla táctil como puntero principal) */
@@ -29,6 +30,15 @@ interface Props {
 export default function CampoCantidad({ value, onChange, titulo, unidad, maximo, className, placeholder, decimales = true, permitirCero = false }: Props) {
   const [tactil] = useState(esTactil)
   const [abierto, setAbierto] = useState(false)
+  // iPhone: tras cerrar llega un "clic fantasma" sobre el campo que lo reabría
+  const cerradoEn = useRef(0)
+  const abrir = () => {
+    if (Date.now() - cerradoEn.current > 500) setAbierto(true)
+  }
+  const cerrar = () => {
+    cerradoEn.current = Date.now()
+    setAbierto(false)
+  }
 
   if (!tactil)
     return (
@@ -52,13 +62,16 @@ export default function CampoCantidad({ value, onChange, titulo, unidad, maximo,
         className={`${className ?? ''} campo-teclado`}
         placeholder={placeholder ?? 'Tocar…'}
         value={value}
-        onClick={() => setAbierto(true)}
+        onClick={abrir}
         onFocus={(e) => {
           e.currentTarget.blur()
-          setAbierto(true)
+          abrir()
         }}
       />
-      {abierto && (
+      {abierto &&
+        // Portal: fuera del <label> del campo; si no, en iPhone cada toque en el teclado
+        // cuenta como toque en el campo y el teclado se vuelve a abrir.
+        createPortal(
         <TecladoNumerico
           inicial={value}
           titulo={titulo}
@@ -66,13 +79,14 @@ export default function CampoCantidad({ value, onChange, titulo, unidad, maximo,
           maximo={maximo}
           decimales={decimales}
           permitirCero={permitirCero}
-          onCancelar={() => setAbierto(false)}
+          onCancelar={cerrar}
           onAceptar={(v) => {
             onChange(v)
-            setAbierto(false)
+            cerrar()
           }}
-        />
-      )}
+        />,
+          document.body,
+        )}
     </>
   )
 }
